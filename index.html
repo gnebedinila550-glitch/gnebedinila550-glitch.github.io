@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Battles Mini-App</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: white;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            padding-bottom: 70px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .online {
+            background: rgba(255,255,255,0.1);
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 14px;
+        }
+        .balance {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        .wallet-section {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .connect-btn {
+            background: linear-gradient(90deg, #0077ff, #00c6ff);
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px 0;
+            width: 100%;
+        }
+        .disconnect-btn {
+            background: linear-gradient(90deg, #ff6b6b, #ff8e53);
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px 0;
+            width: 100%;
+        }
+        .wallet-info {
+            text-align: left;
+            margin: 10px 0;
+            padding: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+        }
+        .battle-list {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 15px;
+            margin: 10px 0;
+            text-align: left;
+        }
+        .battle-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .battle-item:last-child {
+            border-bottom: none;
+        }
+        .item-name {
+            font-size: 16px;
+        }
+        .item-price {
+            font-weight: bold;
+        }
+        .join-btn {
+            background: linear-gradient(90deg, #ff6b6b, #ff8e53);
+            border: none;
+            border-radius: 8px;
+            padding: 8px 15px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            justify-content: space-around;
+            padding: 15px;
+        }
+        .nav-item {
+            text-align: center;
+            font-size: 12px;
+            opacity: 0.7;
+        }
+        .nav-item.active {
+            opacity: 1;
+            font-weight: bold;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+        }
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #1a1a2e;
+            padding: 20px;
+            border-radius: 12px;
+            width: 300px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .wallet-option {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            margin: 8px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .wallet-option:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .wallet-icon {
+            font-size: 20px;
+            width: 30px;
+            text-align: center;
+        }
+        .wallet-name {
+            flex-grow: 1;
+            text-align: left;
+        }
+        .wallet-category {
+            margin: 15px 0 8px 0;
+            text-align: left;
+            font-size: 14px;
+            opacity: 0.7;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Battles</h1>
+            <div class="online">6 онлайн</div>
+        </div>
+
+        <div class="balance">0.00 +</div>
+
+        <!-- Секция кошелька -->
+        <div class="wallet-section">
+            <h3>💰 Крипто Кошелек</h3>
+            <div id="walletInfo">
+                <p>Кошелек не подключен</p>
+                <button class="connect-btn" onclick="showWalletModal()">Подключить кошелек</button>
+            </div>
+        </div>
+
+        <div class="battle-list">
+            <h3>Битвы</h3>
+            
+            <div class="battle-item">
+                <div>
+                    <div class="item-name">Snow Globe</div>
+                    <div class="item-price">2.50</div>
+                </div>
+                <button class="join-btn">Вступить 2.70</button>
+            </div>
+
+            <div class="battle-item">
+                <div>
+                    <div class="item-name">Restless Jar</div>
+                    <div class="item-price">2.48</div>
+                </div>
+                <button class="join-btn">Вступить 2.60</button>
+            </div>
+        </div>
+
+        <div class="nav">
+            <div class="nav-item active">Битвы</div>
+            <div class="nav-item">Джекпот</div>
+            <div class="nav-item">Слот</div>
+            <div class="nav-item">Инвентарь</div>
+            <div class="nav-item">Профиль</div>
+        </div>
+    </div>
+
+    <!-- Модальное окно выбора кошелька -->
+    <div class="modal" id="walletModal">
+        <div class="modal-content">
+            <h3>Выберите кошелек</h3>
+            
+            <div class="wallet-category">🔐 TON Кошельки</div>
+            <div class="wallet-option" onclick="connectWallet('tonkeeper')">
+                <div class="wallet-icon">👑</div>
+                <div class="wallet-name">Tonkeeper</div>
+            </div>
+            <div class="wallet-option" onclick="connectWallet('tonhub')">
+                <div class="wallet-icon">🌊</div>
+                <div class="wallet-name">Tonhub</div>
+            </div>
+            <div class="wallet-option" onclick="connectWallet('tonwallet')">
+                <div class="wallet-icon">💎</div>
+                <div class="wallet-name">TON Wallet</div>
+            </div>
+
+            <div class="wallet-category">🦊 EVM Кошельки</div>
+            <div class="wallet-option" onclick="connectWallet('metamask')">
+                <div class="wallet-icon">🦊</div>
+                <div class="wallet-name">MetaMask</div>
+            </div>
+            <div class="wallet-option" onclick="connectWallet('trust')">
+                <div class="wallet-icon">🔒</div>
+                <div class="wallet-name">Trust Wallet</div>
+            </div>
+            <div class="wallet-option" onclick="connectWallet('coinbase')">
+                <div class="wallet-icon">🏦</div>
+                <div class="wallet-name">Coinbase Wallet</div>
+            </div>
+
+            <div class="wallet-category">👻 Solana Кошельки</div>
+            <div class="wallet-option" onclick="connectWallet('phantom')">
+                <div class="wallet-icon">👻</div>
+                <div class="wallet-name">Phantom</div>
+            </div>
+            <div class="wallet-option" onclick="connectWallet('sollet')">
+                <div class="wallet-icon">🔥</div>
+                <div class="wallet-name">Sollet</div>
+            </div>
+
+            <div class="wallet-category">📱 Мобильные</div>
+            <div class="wallet-option" onclick="connectWallet('exodus')">
+                <div class="wallet-icon">📱</div>
+                <div class="wallet-name">Exodus</div>
+            </div>
+            <div class="wallet-option" onclick="connectWallet('atomic')">
+                <div class="wallet-icon">⚛️</div>
+                <div class="wallet-name">Atomic Wallet</div>
+            </div>
+
+            <button style="margin-top: 20px; background: #ff6b6b; border: none; padding: 10px; border-radius: 8px; color: white; cursor: pointer; width: 100%;" onclick="hideWalletModal()">
+                Отмена
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Инициализация Telegram WebApp
+        let tg = window.Telegram.WebApp;
+        tg.expand();
+        tg.enableClosingConfirmation();
+        
+        // Данные пользователя
+        let userWallets = {
+            tonkeeper: null, tonhub: null, tonwallet: null,
+            metamask: null, trust: null, coinbase: null,
+            phantom: null, sollet: null, exodus: null, atomic: null
+        };
+
+        // Показать модальное окно выбора кошелька
+        function showWalletModal() {
+            document.getElementById('walletModal').style.display = 'block';
+        }
+
+        // Скрыть модальное окно
+        function hideWalletModal() {
+            document.getElementById('walletModal').style.display = 'none';
+        }
+
+        // Подключение кошелька
+        function connectWallet(walletType) {
+            hideWalletModal();
+            
+            // Симуляция подключения кошелька
+            tg.showPopup({
+                title: "Подключение кошелька",
+                message: "Подтвердите подключение " + getWalletName(walletType),
+                buttons: [
+                    {type: "ok", text: "Подтвердить"},
+                    {type: "cancel", text: "Отмена"}
+                ]
+            }, function(buttonId) {
+                if (buttonId === 'ok') {
+                    // Генерируем случайный адрес кошелька
+                    const walletAddress = generateWalletAddress(walletType);
+                    
+                    // Сбрасываем все кошельки в той же категории
+                    resetWalletCategory(walletType);
+                    userWallets[walletType] = walletAddress;
+                    
+                    // Обновляем интерфейс
+                    updateWalletInfo();
+                    
+                    tg.showAlert('Кошелек ' + getWalletName(walletType) + ' успешно подключен!');
+                }
+            });
+        }
+
+        // Сброс кошельков в той же категории
+        function resetWalletCategory(connectedWalletType) {
+            const categories = {
+                ton: ['tonkeeper', 'tonhub', 'tonwallet'],
+                evm: ['metamask', 'trust', 'coinbase'],
+                solana: ['phantom', 'sollet'],
+                mobile: ['exodus', 'atomic']
+            };
+
+            for (const [category, wallets] of Object.entries(categories)) {
+                if (wallets.includes(connectedWalletType)) {
+                    wallets.forEach(wallet => {
+                        userWallets[wallet] = null;
+                    });
+                    break;
+                }
+            }
+        }
+
+        // Отключение кошелька
+        function disconnectWallet() {
+            tg.showPopup({
+                title: "Отключение кошелька",
+                message: "Вы уверены что хотите отключить кошелек?",
+                buttons: [
+                    {type: "ok", text: "Отключить"},
+                    {type: "cancel", text: "Отмена"}
+                ]
+            }, function(buttonId) {
+                if (buttonId === 'ok') {
+                    // Сбрасываем все кошельки
+                    Object.keys(userWallets).forEach(key => {
+                        userWallets[key] = null;
+                    });
+                    updateWalletInfo();
+                    tg.showAlert('Кошелек отключен');
+                }
+            });
+        }
+
+        // Обновление информации о кошельке
+        function updateWalletInfo() {
+            const walletInfo = document.getElementById('walletInfo');
+            const connectedWallet = getConnectedWallet();
+            
+            if (connectedWallet) {
+                walletInfo.innerHTML = `
+                    <div class="wallet-info">
+                        <strong>${getWalletName(connectedWallet.type)}</strong><br>
+                        <small>${connectedWallet.address}</small>
+                    </div>
+                    <button class="disconnect-btn" onclick="disconnectWallet()">Отключить кошелек</button>
+                `;
+            } else {
+                walletInfo.innerHTML = `
+                    <p>Кошелек не подключен</p>
+                    <button class="connect-btn" onclick="showWalletModal()">Подключить кошелек</button>
+                `;
+            }
+        }
+
+        // Получение подключенного кошелька
+        function getConnectedWallet() {
+            for (const [type, address] of Object.entries(userWallets)) {
+                if (address) {
+                    return { type, address };
+                }
+            }
+            return null;
+        }
+
+        // Генерация случайного адреса кошелька
+        function generateWalletAddress(walletType) {
+            const prefixes = {
+                // TON кошельки
+                tonkeeper: 'EQ', tonhub: 'EQ', tonwallet: 'EQ',
+                // EVM кошельки
+                metamask: '0x', trust: '0x', coinbase: '0x',
+                // Solana кошельки
+                phantom: 'Ph', sollet: 'So',
+                // Мобильные кошельки
+                exodus: 'Ex', atomic: 'At'
+            };
+            
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcdef';
+            let address = prefixes[walletType] || '';
+            const length = walletType.includes('ton') ? 48 : 40;
+            
+            for (let i = 0; i < length; i++) {
+                address += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            
+            return address;
+        }
+
+        // Получение имени кошелька
+        function getWalletName(walletType) {
+            const names = {
+                tonkeeper: 'Tonkeeper',
+                tonhub: 'Tonhub', 
+                tonwallet: 'TON Wallet',
+                metamask: 'MetaMask',
+                trust: 'Trust Wallet',
+                coinbase: 'Coinbase Wallet',
+                phantom: 'Phantom',
+                sollet: 'Sollet',
+                exodus: 'Exodus',
+                atomic: 'Atomic Wallet'
+            };
+            return names[walletType] || 'Unknown Wallet';
+        }
+
+        // Обработчик кнопок битв
+        document.querySelectorAll('.join-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                if (!getConnectedWallet()) {
+                    tg.showAlert('Сначала подключите кошелек!');
+                    return;
+                }
+                
+                tg.showPopup({
+                    title: "Участие в битве",
+                    message: "Списать средства с кошелька?",
+                    buttons: [
+                        {type: "ok", text: "Подтвердить"},
+                        {type: "cancel", text: "Отмена"}
+                    ]
+                });
+            });
+        });
+
+        // Навигация
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Закрытие модального окна по клику вне его
+        document.getElementById('walletModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideWalletModal();
+            }
+        });
+    </script>
+</body>
+</html>
